@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P10 Space Physics — Cambridge IGCSE Physics Study Guide — Exam Simulator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f5f7fa; color: #1a1a1a; line-height: 1.6; }
+  .header { background: #1a3c5e; color: white; padding: 20px; text-align: center; position: sticky; top: 0; z-index: 100; }
+  .header h1 { font-size: 22px; }
+  .timer { font-size: 28px; font-weight: 700; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .timer.warning { color: #ff9800; }
+  .timer.danger { color: #ff4444; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: 0.5; } }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+  .exam-info {
+    background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: center;
+  }
+  .exam-info .stat { display: inline-block; margin: 0 16px; }
+  .exam-info .stat-val { font-size: 24px; font-weight: 700; color: #2a5f8f; }
+  .exam-info .stat-label { font-size: 12px; color: #888; }
+  .q-card {
+    background: white; border-radius: 12px; padding: 24px; margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .q-card .q-header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .q-card .q-num { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+  .q-card .q-marks { font-size: 12px; color: #2a5f8f; font-weight: 600; }
+  .q-card .q-text { font-size: 16px; margin-bottom: 12px; }
+  .q-card textarea {
+    width: 100%; min-height: 100px; padding: 12px; border: 2px solid #e0e0e0;
+    border-radius: 8px; font-family: inherit; font-size: 14px; resize: vertical;
+  }
+  .q-card textarea:focus { border-color: #2a5f8f; outline: none; }
+  .answer-reveal {
+    margin-top: 12px; padding: 12px 16px; background: #f0faf0;
+    border-left: 3px solid #2d8a4e; border-radius: 4px; font-size: 14px;
+    display: none; white-space: pre-wrap;
+  }
+  .answer-reveal.show { display: block; }
+  .controls { text-align: center; margin: 24px 0; }
+  .controls button {
+    padding: 12px 32px; border: none; border-radius: 8px; font-size: 16px;
+    font-weight: 600; cursor: pointer; margin: 0 8px;
+  }
+  .btn-start { background: #2a5f8f; color: white; }
+  .btn-start:hover { background: #1a3c5e; }
+  .btn-submit { background: #2d8a4e; color: white; }
+  .btn-submit:hover { background: #1d6a3e; }
+  .btn-show { background: #e0e0e0; color: #333; }
+  .btn-show:hover { background: #d0d0d0; }
+  .hidden { display: none; }
+  .results {
+    background: white; border-radius: 12px; padding: 32px; text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .results h2 { font-size: 28px; margin-bottom: 16px; }
+  .results .time-taken { font-size: 18px; color: #555; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>P10 Space Physics — Cambridge IGCSE Physics Study Guide — Exam Simulator</h1>
+  <div class="timer" id="timer">--:--</div>
+</div>
+<div class="container">
+  <div class="exam-info" id="examInfo">
+    <div class="stat"><div class="stat-val" id="totalQ">-</div><div class="stat-label">Questions</div></div>
+    <div class="stat"><div class="stat-val" id="totalM">-</div><div class="stat-label">Total Marks</div></div>
+    <div class="stat"><div class="stat-val" id="timeLimit">-</div><div class="stat-label">Minutes</div></div>
+    <div style="margin-top:16px;">
+      <button class="btn-start" id="btnStart" onclick="startExam()">Start Exam</button>
+    </div>
+  </div>
+  <div id="questionsArea" class="hidden"></div>
+  <div id="submitArea" class="hidden controls">
+    <button class="btn-submit" onclick="submitExam()">Submit &amp; View Answers</button>
+  </div>
+  <div id="resultsArea" class="hidden"></div>
+</div>
+<script>
+const EXAM = {"title": "P10 Space Physics \u2014 Cambridge IGCSE Physics Study Guide", "timeMinutes": 45, "questions": [{"id": "Question P10.01", "question": "Identify the force that keeps the planets in orbit around the Sun.\nA) Momentum  B) Air resistance  C) Tension  D) Gravity", "answer": "D) Gravity. The gravitational attraction of the Sun keeps all objects in orbit around it.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.02", "question": "From which two elements is the Sun mostly made?", "answer": "The Sun is made mostly of hydrogen (about 75%) and helium (about 24%).", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.03", "question": "Name the process that makes stable stars, such as our Sun, shine.", "answer": "Thermonuclear fusion (nuclear fusion) of hydrogen into helium.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.04", "question": "The Sun is about eight light-minutes away. Given that the speed of light is 3 \u00d7 10\u2078 m/s, how far away is the Sun in kilometres?", "answer": "Distance = speed \u00d7 time = 3 \u00d7 10\u2078 m/s \u00d7 (8 \u00d7 60) s = 3 \u00d7 10\u2078 \u00d7 480 = 1.44 \u00d7 10\u00b9\u00b9 m = 1.44 \u00d7 10\u2078 km = 144 000 000 km \u2248 150 million km.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.05", "question": "After our Sun, Proxima Centauri is our next nearest star. It is about 4.2 light-years away. How many seconds does it take light from Proxima Centauri to reach Earth?", "answer": "Time = 4.2 years \u00d7 365.25 days \u00d7 24 hours \u00d7 3600 seconds = 4.2 \u00d7 31 557 600 s = 1.325 \u00d7 10\u2078 s (about 132.5 million seconds).", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.06", "question": "How far away is Proxima Centauri in km?", "answer": "Distance = speed \u00d7 time = 3 \u00d7 10\u2078 m/s \u00d7 1.325 \u00d7 10\u2078 s = 3.975 \u00d7 10\u00b9\u2076 m = 3.975 \u00d7 10\u00b9\u00b3 km \u2248 4.0 \u00d7 10\u00b9\u00b3 km.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.07", "question": "Calculate the orbital speed of Earth given that its orbital radius is 150 million km and its orbital period is 1 year.", "answer": "Convert T to seconds: T = 365.25 \u00d7 24 \u00d7 3600 = 31 557 600 s. Then v = 2\u03c0r / T = (2\u03c0 \u00d7 150 000 000 km) / 31 557 600 s = 29.85 km/s.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.08", "question": "Calculate the orbital speed of the minor planet Pluto, which has an orbital radius of 5900 million km and an orbital period of 248 years.", "answer": "T = 248 \u00d7 365.25 \u00d7 24 \u00d7 3600 = 248 \u00d7 31 557 600 = 7.826 \u00d7 10\u2079 s. v = 2\u03c0r / T = (2\u03c0 \u00d7 5 900 000 000) / 7.826 \u00d7 10\u2079 = 37 070 000 000 / 7 826 000 000 \u2248 4.74 km/s. This fits the pattern \u2014 Pluto is further from the Sun than Neptune, so it orbits more slowly.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.09", "question": "Explain how stars are formed.", "answer": "Stars form from interstellar clouds (molecular clouds) of gas and dust. Gravity pulls the gas molecules closer together, transferring gravitational potential energy to kinetic energy. As the molecules collide, kinetic energy is converted to thermal energy. The cloud contracts into a spinning, hot sphere of gas called a protostar. When the temperature and pressure become high enough for nuclear fusion to begin, outward radiation pressure balances the inward gravitational force and the star becomes a stable main sequence star.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.10", "question": "Explain the following terms about the life cycle of a star: (a) protostar, (b) red giant, (c) white dwarf, (d) supernova, (e) neutron star, (f) black hole.", "answer": "(a) A protostar is an early stage of star formation \u2014 a collapsing cloud of gas and dust that has not yet begun nuclear fusion. (b) A red giant is a large, cool star formed when a low-mass star (less than 8 solar masses) exhausts its hydrogen fuel, causing its outer layers to expand and cool. (c) A white dwarf is the small, dense remnant left behind when a red giant sheds its outer layers as a planetary nebula. (d) A supernova is the massive explosion that occurs when a high-mass star (more than 8 solar masses) collapses at the end of its life, blasting its outer layers into space. (e) A neutron star is an extremely dense remnant formed from the core of a large star after a supernova. (f) A black hole forms from the core of a very massive star after a supernova; it is the densest type of o", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.11", "question": "Describe the life cycle of a star like our Sun, from formation to its final stage.", "answer": "The Sun formed from a molecular cloud of gas and dust. Gravity caused the cloud to collapse, forming a protostar. As the temperature increased, nuclear fusion of hydrogen into helium began, and the star became a stable main sequence star. Our Sun has been stable for about 4.6 billion years. When the hydrogen fuel begins to run out, the Sun will expand and cool to become a red giant, swallowing Mercury and Venus. Eventually, the outer layers will be blown away to form a planetary nebula, leaving behind a small, dense white dwarf.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.12", "question": "Identify the reason why stars shine.\nA) They are burning  B) Nuclear fusion is taking place inside the star  C) They are made of hot gases heated when they collapsed from gas clouds  D) They are made of ether", "answer": "B) Nuclear fusion is taking place inside the star. Stable stars shine because of the thermonuclear fusion of hydrogen into helium in their cores.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.13", "question": "State the quantity for which a light-year is the unit, define a light-year, and explain why it is a suitable unit for use in space physics.", "answer": "A light-year is a unit of distance. It is defined as the distance that light travels in one year, approximately 9.5 \u00d7 10\u00b9\u2075 m. It is suitable for space physics because the distances between stars and galaxies are so enormous that using metres or kilometres would result in inconveniently large numbers. Using light-years makes these distances easier to express and compare.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.14", "question": "Give the name that scientists use to describe a large group of stars, state the force that holds them together, and name the large group of stars that includes our Solar System.", "answer": "A large group of stars is called a galaxy. The force that holds galaxies together is gravity (gravitational attraction). The galaxy that includes our Solar System is called the Milky Way.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.15", "question": "Mars is 228 million km from the Sun. Calculate the time it takes for light to travel from the Sun to Mars. The speed of light is 3 \u00d7 10\u2078 m/s.", "answer": "Distance = 228 \u00d7 10\u2076 km = 228 \u00d7 10\u2079 m. Time = distance / speed = (228 \u00d7 10\u2079) / (3 \u00d7 10\u2078) = 760 s = 12 minutes 40 seconds.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.16", "question": "Explain what is meant by red-shift and describe how it provides evidence for the expansion of the Universe.", "answer": "Red-shift is the observed increase in wavelength (and decrease in frequency) of light from distant galaxies compared to what is expected. It occurs because the galaxies are moving away from us. The more distant a galaxy is, the greater the red-shift \u2014 meaning more distant galaxies are receding faster. This pattern, observed for nearly all galaxies, indicates that the Universe is expanding in all directions, which is a key prediction of the Big Bang Theory.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.17", "question": "What is the Big Bang Theory? State the key evidence that supports it.", "answer": "The Big Bang Theory states that the entire mass of the Universe was initially compressed into a single point of extremely high density and temperature. About 13.8 billion years ago, this point expanded rapidly and the Universe continues to expand today. Key evidence includes: (1) Red-shift of galaxies \u2014 nearly all galaxies are moving away from us, with more distant galaxies moving faster. (2) Cosmic Microwave Background Radiation (CMBR) \u2014 low-level microwave radiation detected from all directions in space, discovered in 1964 by Robert Wilson and Arno Penzias. This is the remnant radiation from the early hot Universe, exactly as predicted by the Big Bang Theory.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.18", "question": "How can the Canis Major Dwarf Galaxy be closer to us than we are to the centre of our own galaxy?", "answer": "The Canis Major Dwarf Galaxy is a small satellite galaxy that is being absorbed by the Milky Way. Our Solar System is about 30 000 light-years from the centre of the Milky Way, but the Canis Major Dwarf Galaxy is located only about 25 000 light-years from Earth. This is possible because the dwarf galaxy is positioned on the outer edge of the Milky Way, closer to our location along the spiral arm than the galactic centre is.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.19", "question": "Assuming that the average mass of a star is equal to the mass of the Sun (2 \u00d7 10\u00b3\u2070 kg), what is the mass of the Milky Way?", "answer": "The Milky Way contains approximately 2 \u00d7 10\u00b9\u00b9 stars. If each star has a mass of 2 \u00d7 10\u00b3\u2070 kg, then: Total mass = 2 \u00d7 10\u00b9\u00b9 \u00d7 2 \u00d7 10\u00b3\u2070 = 4 \u00d7 10\u2074\u00b9 kg.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.20", "question": "Explain what is meant by nuclear fusion and why it can only occur at very high temperatures.", "answer": "Nuclear fusion is the process in which two light atomic nuclei (such as hydrogen) combine to form a heavier nucleus (such as helium), releasing a large amount of energy. It can only occur at very high temperatures because the nuclei are positively charged and repel each other due to electrostatic forces. Extremely high temperatures (millions of kelvin) are needed to give the nuclei enough kinetic energy to overcome this repulsion and get close enough for the strong nuclear force to bind them together.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question P10.21", "question": "A model from 1000 years ago showed the Solar System with Earth at the centre. State one way this model is different from what we now know, and one way it is similar.", "answer": "Difference: The old model placed Earth at the centre of the Solar System (geocentric model), whereas we now know the Sun is at the centre (heliocentric model). Similarity: The model correctly showed that the Moon orbits the Earth (the Moon is indeed a natural satellite of Earth).\n\n## Key Formulas and Concepts\n\n1. Distance = speed \u00d7 time \u2014 used to calculate how far light travels in a given time\n2. One light-year = 9.5 \u00d7 10\u00b9\u2075 m \u2014 the distance light travels in one year at 3 \u00d7 10\u2078 m/s\n3. Orbital speed: v = 2\u03c0r / T \u2014 where r is the orbital radius and T is the orbital period\n4. Speed of light = 3 \u00d7 10\u2078 m/s \u2014 a fundamental constant used in distance calculations\n5. Sun&#x27;s surface temperature \u2248 5800 K; core temperature \u2248 15 000 000 K\n6. Sun&#x27;s composition: ~75% hydrogen, ~24% helium\n7. Sun contains 9", "marks": 2, "hasImage": false, "imagePath": null}], "totalMarks": 42};
+let timerInterval = null;
+let secondsLeft = 0;
+let startTime = null;
+
+document.getElementById('totalQ').textContent = EXAM.questions.length;
+document.getElementById('totalM').textContent = EXAM.totalMarks;
+document.getElementById('timeLimit').textContent = EXAM.timeMinutes;
+
+function startExam() {
+  document.getElementById('btnStart').classList.add('hidden');
+  document.getElementById('questionsArea').classList.remove('hidden');
+  document.getElementById('submitArea').classList.remove('hidden');
+  secondsLeft = EXAM.timeMinutes * 60;
+  startTime = Date.now();
+  renderQuestions();
+  timerInterval = setInterval(tick, 1000);
+  tick();
+}
+
+function tick() {
+  secondsLeft--;
+  const m = Math.floor(secondsLeft / 60);
+  const s = secondsLeft % 60;
+  const el = document.getElementById('timer');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.className = 'timer' + (secondsLeft < 300 ? (secondsLeft < 60 ? ' danger' : ' warning') : '');
+  if (secondsLeft <= 0) { clearInterval(timerInterval); submitExam(); }
+}
+
+function renderQuestions() {
+  const area = document.getElementById('questionsArea');
+  area.innerHTML = '';
+  EXAM.questions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    div.innerHTML = `
+      <div class="q-header">
+        <span class="q-num">Question ${i+1} — ${q.id}</span>
+        <span class="q-marks">[${q.marks} marks]</span>
+      </div>
+      <div class="q-text">${q.question}</div>
+      <textarea id="ans_${i}" placeholder="Write your answer here..."></textarea>
+      <div class="answer-reveal" id="reveal_${i}"><b>Model Answer:</b><br>${q.answer}</div>
+    `;
+    area.appendChild(div);
+  });
+}
+
+function submitExam() {
+  clearInterval(timerInterval);
+  const elapsed = Math.round((Date.now() - startTime) / 1000);
+  const m = Math.floor(elapsed / 60);
+  const s = elapsed % 60;
+
+  document.getElementById('submitArea').classList.add('hidden');
+  document.querySelectorAll('.answer-reveal').forEach(el => el.classList.add('show'));
+  document.querySelectorAll('textarea').forEach(el => el.disabled = true);
+  document.getElementById('timer').textContent = 'DONE';
+  document.getElementById('timer').className = 'timer';
+
+  const results = document.getElementById('resultsArea');
+  results.classList.remove('hidden');
+  results.innerHTML = `
+    <div class="results">
+      <h2>Exam Complete</h2>
+      <div class="time-taken">Time taken: ${m}m ${s}s</div>
+      <p style="margin-top:12px;color:#555;">Model answers shown below each question. Review your responses.</p>
+    </div>
+  `;
+
+  try {
+    const sessions = JSON.parse(localStorage.getItem('sf_exam_sessions') || '[]');
+    sessions.push({ date: new Date().toISOString(), questions: EXAM.questions.length, totalMarks: EXAM.totalMarks, timeSec: elapsed });
+    localStorage.setItem('sf_exam_sessions', JSON.stringify(sessions));
+  } catch(e) {}
+}
+</script>
+</body>
+</html>
